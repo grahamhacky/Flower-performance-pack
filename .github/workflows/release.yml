@@ -46,8 +46,10 @@ jobs:
         shell: pwsh
         run: |
           $version = "${{ steps.version.outputs.version }}"
-          gh release view "v$version" --json tagName 2>$null | Out-Null
-          if ($LASTEXITCODE -eq 0) {
+          $existing = gh release list --limit 100 --json tagName --jq '.[].tagName'
+          if ($LASTEXITCODE -ne 0) { throw "Could not query existing releases." }
+
+          if ($existing -contains "v$version") {
             "exists=true" >> $env:GITHUB_OUTPUT
             Write-Host "Release v$version already exists. Skipping."
           } else {
