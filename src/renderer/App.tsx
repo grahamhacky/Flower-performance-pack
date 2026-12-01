@@ -69,6 +69,9 @@ export default function App() {
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
+        const root = document.documentElement;
+        root.style.setProperty('--gx', `${event.clientX}px`);
+        root.style.setProperty('--gy', `${event.clientY}px`);
         const target = event.target as Element | null;
         const glass = target?.closest?.('.glass') as HTMLElement | null;
         if (!glass) return;
@@ -89,9 +92,13 @@ export default function App() {
       <>
         <Ambient motion />
         <div className="boot">
-          <div className="boot-mark" aria-hidden="true">
-            ✿
-          </div>
+          <pre className="boot-ascii" aria-hidden="true">{
+            `   .-~~~-.
+ .'  ✿ ✿  '.
+(  ✿ ✿ ✿  )
+ '.  ✿  .'
+   '-.-'`
+          }</pre>
           <div className="boot-word">
             flower<span>/performance</span>
           </div>

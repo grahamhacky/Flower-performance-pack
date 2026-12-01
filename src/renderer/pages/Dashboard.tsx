@@ -97,7 +97,7 @@ export function Dashboard({ data, refresh, notify, navigate }: DashboardProps) {
               <i />
               SYSTEM READY
             </span>
-            <span className="hero-stamp">FLOWER / PERFORMANCE PACK</span>
+            <span className="hero-stamp">flower@local:~$ perf --status</span>
           </div>
           <h1 className="hero-title">
             <span className="line">Play at</span>
@@ -105,6 +105,11 @@ export function Dashboard({ data, refresh, notify, navigate }: DashboardProps) {
               <em>full bloom.</em>
             </span>
           </h1>
+          <pre className="hero-ascii" aria-hidden="true">{
+            `  .-~~~-.      +-- FLOWER / PERFORMANCE --+
+ (  ✿ ✿  ) --  | petals . frames . routes |
+  '-...-'      +--------------------------+`
+          }</pre>
           <p className="hero-lede">
             A quieter Windows, a faster frame, a private route. Flower tunes the machine, trims the
             noise and keeps your tunnel one click away.
@@ -147,15 +152,34 @@ export function Dashboard({ data, refresh, notify, navigate }: DashboardProps) {
         </div>
 
         <aside className="core-card glass">
-          <div className="core-head">
-            <span className="mono-label">LIVE CORE</span>
+          <div className="core-bar">
+            <span className="terminal-dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="terminal-title">flower ~ core</span>
             <span className="core-sample">
               <span className="status-dot" />
               {Math.round(interval / 1000)}S SAMPLE
             </span>
           </div>
 
-          <Gauge value={metrics?.cpu ?? 0} />
+          <pre className="core-ascii" aria-hidden="true">{
+            `   .-~~~-.
+ .'  ✿✿  '.
+(  ✿  ✿  ✿  )
+ '.  ✿✿  .'
+   '-.-'`
+          }</pre>
+
+          <div className="core-body">
+            <div className="core-head">
+              <span className="mono-label">LIVE CORE / 01</span>
+              <span className="core-signal">[ live ]</span>
+            </div>
+
+            <Gauge value={metrics?.cpu ?? 0} />
 
           <div className="core-meters">
             <div className="core-meter">
@@ -186,12 +210,20 @@ export function Dashboard({ data, refresh, notify, navigate }: DashboardProps) {
             </div>
           </div>
 
-          <div className="core-spark">
-            <div className="core-spark-head">
-              <span>CPU · LAST 60 SAMPLES</span>
-              <span>{Math.round(metrics?.cpu ?? 0)}%</span>
+            <div className="core-spark">
+              <div className="core-spark-head">
+                <span>CPU · LAST 60 SAMPLES</span>
+                <span>{Math.round(metrics?.cpu ?? 0)}%</span>
+              </div>
+              <Sparkline values={history} color="#8ff0c4" height={62} />
             </div>
-            <Sparkline values={history} color="#8ff0c4" height={62} />
+
+            <div className="core-foot">
+              <span>flower@local:~$ watch --core</span>
+              <span className="core-foot-bloom" aria-hidden="true">
+                ✿ · ✿
+              </span>
+            </div>
           </div>
         </aside>
       </section>

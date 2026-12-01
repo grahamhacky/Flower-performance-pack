@@ -50,6 +50,14 @@ export function Sidebar({
 
       <div className="side-spacer" />
 
+      <pre className="side-bloom" aria-hidden="true">{
+        `  .-~~~-.
+.'  ✿ ✿  '.
+(  ✿ ✿ ✿  )
+ '.  ✿  .'
+   '-.-'`
+      }</pre>
+
       <div className="side-machine">
         <div className="side-label">THIS MACHINE</div>
         <div className="machine-name">{info?.hostname ?? 'Detecting…'}</div>
