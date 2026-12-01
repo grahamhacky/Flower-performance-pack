@@ -1,0 +1,42 @@
+appId: xyz.voracheez.flower.performance
+productName: Flower Performance Pack
+copyright: Copyright © 2026 Flower
+asar: true
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+  - "!**/*.map"
+
+win:
+  icon: build/icon.ico
+  requestedExecutionLevel: requireAdministrator
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+  artifactName: Flower-Performance-Pack-${version}-win-${arch}.${ext}
+
+nsis:
+  artifactName: Flower-Performance-Pack-${version}-win-${arch}-Setup.${ext}
+  oneClick: false
+  perMachine: true
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Flower Performance Pack
+  uninstallDisplayName: Flower Performance Pack
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
