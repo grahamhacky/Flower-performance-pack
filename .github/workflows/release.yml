@@ -1,0 +1,132 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: flower-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish Windows release
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+    steps:
+      - name: Check out the release commit
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Resolve package version
+        id: version
+        shell: pwsh
+        run: |
+          $package = Get-Content package.json -Raw | ConvertFrom-Json
+          "version=$($package.version)" >> $env:GITHUB_OUTPUT
+          Write-Host "Preparing v$($package.version)"
+
+      - name: Check whether the release already exists
+        id: guard
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          gh release view "v$version" --json tagName 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            "exists=true" >> $env:GITHUB_OUTPUT
+            Write-Host "Release v$version already exists. Skipping."
+          } else {
+            "exists=false" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Install dependencies
+        if: steps.guard.outputs.exists != 'true'
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck
+        if: steps.guard.outputs.exists != 'true'
+        run: npm run typecheck
+
+      - name: Build
+        if: steps.guard.outputs.exists != 'true'
+        run: npm run build
+
+      - name: Package Windows artifacts
+        if: steps.guard.outputs.exists != 'true'
+        run: npx electron-builder --win --x64 --publish never
+
+      - name: Verify artifacts and write checksums
+        if: steps.guard.outputs.exists != 'true'
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          $setup = "release/Flower-Performance-Pack-$version-win-x64-Setup.exe"
+          $zip = "release/Flower-Performance-Pack-$version-win-x64.zip"
+
+          if (-not (Test-Path $setup)) { throw "Missing installer: $setup" }
+          if (-not (Test-Path $zip)) { throw "Missing portable ZIP: $zip" }
+
+          $lines = foreach ($file in @($setup, $zip)) {
+            $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
+            "$hash  $(Split-Path $file -Leaf)"
+          }
+          $lines | Set-Content -Path SHA256SUMS.txt -Encoding ascii
+
+          Get-ChildItem release | Select-Object Name, Length
+          Get-Content SHA256SUMS.txt
+
+      - name: Publish GitHub release
+        if: steps.guard.outputs.exists != 'true'
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          $setup = "release/Flower-Performance-Pack-$version-win-x64-Setup.exe"
+          $zip = "release/Flower-Performance-Pack-$version-win-x64.zip"
+          $notes = "RELEASE_NOTES_v$version.md"
+
+          $releaseArgs = @(
+            "release", "create", "v$version",
+            $setup,
+            $zip,
+            "SHA256SUMS.txt",
+            "--title", "Flower Performance Pack $version",
+            "--target", $env:GITHUB_SHA
+          )
+
+          if (Test-Path $notes) {
+            $releaseArgs += @("--notes-file", $notes)
+          } else {
+            $releaseArgs += "--generate-notes"
+          }
+
+          & gh @releaseArgs
+          if ($LASTEXITCODE -ne 0) { throw "GitHub release creation failed." }
+
+      - name: Write release summary
+        if: steps.guard.outputs.exists != 'true'
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          $summary = @(
+            "### Released Flower Performance Pack v$version",
+            "",
+            "- Windows installer and portable ZIP built on Windows",
+            "- SHA-256 checksums attached",
+            "- Release notes taken from RELEASE_NOTES_v$version.md"
+          )
+          $summary | Add-Content -Path $env:GITHUB_STEP_SUMMARY -Encoding utf8

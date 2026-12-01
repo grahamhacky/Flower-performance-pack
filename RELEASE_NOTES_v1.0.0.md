@@ -4,6 +4,16 @@ Released 1 December 2026.
 
 The first release of Flower's Windows performance layer: a reversible optimizer and a native WireGuard control surface in one desktop app.
 
+## Patch notes — liquid-glass interface
+
+- Rebuilt the app shell around clear liquid glass: floating titlebar, rounded sidebar, brighter rim light, inner specular edges and a pointer-following highlight.
+- Added a live ASCII wave field, two slowly moving ASCII blooms and drifting glyphs behind the interface.
+- Added ASCII details to the hero, core monitor, sidebar and status ticker, plus terminal chrome around the live CPU core.
+- Enlarged the editorial serif hierarchy and reworked the dashboard layout so the optimizer, core monitor and activity feed feel like one surface instead of stacked cards.
+- Added colored glass washes, glossy primary buttons, an explicit red destructive-action state and a sharper active navigation rail.
+- Added motion for the ASCII scene, blooms, gauge, ticker and button sheen. The in-app motion setting stops the canvas animation.
+- Fixed the ASCII canvas keeping a stale buffer after a viewport resize, and fixed destructive buttons rendering as blank white pills.
+
 ## Downloads
 
 | Asset | Purpose |
@@ -23,7 +33,7 @@ The build is unsigned. Verify the checksum before running it; SmartScreen will a
 - **Process control with guard rails.** See the top CPU consumers, adjust priority, or end a process after confirmation. Critical Windows processes are protected.
 - **Local activity log.** Every change is written to a local audit trail with filters and relative timestamps.
 - **No account, no telemetry, no analytics.** The only background network probe is a latency ping to `1.1.1.1` while the Network page is open.
-- **Flower's visual language.** Deep navy glass, Instrument Serif display type, JetBrains Mono instrumentation and a restrained pink/mint/sky palette based on the voracheez.xyz design system.
+- **Flower's visual language.** Clear liquid glass, a live ASCII scene, Instrument Serif display type, JetBrains Mono instrumentation and a pink/mint/sky palette based on the voracheez.xyz design system.
 
 ## Install
 
